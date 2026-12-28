@@ -57,16 +57,13 @@ export function TreatmentsView({ onGoDiagnose }) {
     const isLast = ts && ts.index + 1 === ts.totalRounds;
 
     update((s) => completeRound(s, plant.id, today));
-    showToast(
-      isLast ? `הטיפול ב-${plant.name} הושלם!` : `סבב ${(ts?.index ?? 0) + 1} של ${plant.name} הושלם`,
-      {
-        actionLabel: 'ביטול',
-        onAction: () => update((s) => restorePlant(s, before)),
-      },
-    );
-
     if (isLast) {
       setFinishedPlant(before);
+    } else {
+      showToast(`סבב ${(ts?.index ?? 0) + 1} של ${plant.name} הושלם`, {
+        actionLabel: 'ביטול',
+        onAction: () => update((s) => restorePlant(s, before)),
+      });
     }
   };
 
@@ -180,7 +177,11 @@ export function TreatmentsView({ onGoDiagnose }) {
           </h2>
           <div className="space-y-2">
             {isolatedOnly.map((plant) => (
-              <Card key={plant.id} className="flex items-center justify-between gap-3 py-3">
+              <Card
+                key={plant.id}
+                padded={false}
+                className="px-4 py-3 flex items-center justify-between gap-3"
+              >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span aria-hidden="true" className="text-xl shrink-0">
                     {plant.emoji}
@@ -258,26 +259,77 @@ export function TreatmentsView({ onGoDiagnose }) {
         </form>
       </Sheet>
 
-      {/* Congratulation dialog after final round */}
-      <ConfirmDialog
+      {/* Congratulation sheet after final round */}
+      <Sheet
         open={Boolean(finishedPlant)}
-        title="כל הכבוד! הטיפול הסתיים"
-        message={
-          finishedPlant
-            ? finishedPlant.isolated
-              ? `${finishedPlant.emoji} ${finishedPlant.name} השלים את כל 4 הסבבים.\nהצמח עדיין מסומן בבידוד. אם הוא נראה נקי ממזיקים, אפשר להוציא אותו מבידוד עכשיו.`
-              : `${finishedPlant.emoji} ${finishedPlant.name} השלים את כל 4 הסבבים בהצלחה!`
-            : ''
-        }
-        confirmLabel={finishedPlant?.isolated ? 'להוציא מבידוד' : 'מעולה'}
-        cancelLabel={finishedPlant?.isolated ? 'להשאיר בבידוד' : 'סגירה'}
-        onConfirm={() => {
-          if (finishedPlant?.isolated) {
-            liftIsolation(finishedPlant);
-          }
-        }}
         onClose={() => setFinishedPlant(null)}
-      />
+        title="כל הכבוד! הטיפול הסתיים"
+      >
+        {finishedPlant && (
+          <div className="space-y-4">
+            <p className="text-sm text-ink leading-relaxed">
+              {finishedPlant.isolated
+                ? `${finishedPlant.emoji} ${finishedPlant.name} השלים את כל 4 הסבבים. הצמח עדיין מסומן בבידוד. אם הוא נראה נקי ממזיקים, אפשר להוציא אותו מבידוד עכשיו.`
+                : `${finishedPlant.emoji} ${finishedPlant.name} השלים את כל 4 הסבבים בהצלחה!`}
+            </p>
+            <div className="flex flex-col gap-2">
+              {finishedPlant.isolated ? (
+                <>
+                  <Button
+                    variant="primary"
+                    onClick={() => {
+                      liftIsolation(finishedPlant);
+                      setFinishedPlant(null);
+                    }}
+                    className="w-full"
+                  >
+                    להוציא מבידוד
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => setFinishedPlant(null)}
+                    className="w-full"
+                  >
+                    להשאיר בבידוד בינתיים
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      update((s) => restorePlant(s, finishedPlant));
+                      showToast('סיום הטיפול בוטל');
+                      setFinishedPlant(null);
+                    }}
+                    className="w-full"
+                  >
+                    טעות, לבטל את הסיום
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button
+                    variant="primary"
+                    onClick={() => setFinishedPlant(null)}
+                    className="w-full"
+                  >
+                    מעולה
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      update((s) => restorePlant(s, finishedPlant));
+                      showToast('סיום הטיפול בוטל');
+                      setFinishedPlant(null);
+                    }}
+                    className="w-full"
+                  >
+                    טעות, לבטל את הסיום
+                  </Button>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+      </Sheet>
 
       {/* Confirm restart if plant already has treatment */}
       <ConfirmDialog

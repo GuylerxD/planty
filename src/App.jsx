@@ -169,7 +169,7 @@ function AppShell() {
               <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 text-warn" aria-hidden="true" />
               <div>
                 <p className="font-bold">הנתונים השמורים לא נקראו כראוי</p>
-                <p className="mt-0.5 text-xs leading-relaxed">
+                <p className="mt-0.5 text-sm leading-relaxed">
                   שמרנו עותק שלהם בצד וטענו נתוני ברירת מחדל. אפשר להוריד את העותק הפגום, לייבא
                   גיבוי תקין, או למחוק את העותק.
                 </p>
@@ -229,12 +229,12 @@ function AppShell() {
                   active ? 'text-primary font-bold' : 'text-ink-muted hover:text-ink'
                 }`}
               >
-                <span className="relative inline-flex items-center justify-center">
+                <span className="relative inline-flex items-center justify-center mt-0.5">
                   <Icon className="w-5 h-5" aria-hidden="true" />
                   {count > 0 && (
                     <span
                       aria-label={`${count} דורשים תשומת לב`}
-                      className="absolute -top-1.5 -end-2.5 min-w-4.5 h-4.5 px-1 rounded-full bg-accent text-white text-[11px] font-bold flex items-center justify-center leading-none"
+                      className="absolute -top-2 -end-3.5 min-w-4.5 h-4.5 px-1 rounded-full bg-accent text-white text-[11px] font-bold flex items-center justify-center leading-none"
                     >
                       {count}
                     </span>

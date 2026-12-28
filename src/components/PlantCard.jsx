@@ -6,7 +6,7 @@ import { treatmentStatus } from '../logic/treatment.js';
 const STATUS_TONE = {
   overdue: 'danger',
   today: 'warn',
-  unknown: 'accent',
+  unknown: 'neutral',
   soon: 'warn',
   ok: 'safe',
 };
@@ -17,7 +17,10 @@ export function PlantCard({ plant, spotName, season, cupMl, today, onOpen, onWat
   const treat = treatmentStatus(plant.treatment, today);
 
   return (
-    <Card className="p-0 overflow-hidden flex flex-col justify-between transition-colors hover:border-primary/40">
+    <Card
+      padded={false}
+      className="overflow-hidden flex flex-col justify-between transition-colors hover:border-primary/40"
+    >
       <button
         type="button"
         onClick={() => onOpen(plant)}
@@ -82,7 +85,7 @@ export function PlantCard({ plant, spotName, season, cupMl, today, onOpen, onWat
           )}
         </div>
 
-        <p className="text-xs text-ink-muted leading-relaxed">
+        <p className="text-sm text-ink-muted leading-relaxed">
           <span className="font-medium text-ink">{amount.headline}</span>
           {' · '}
           {amount.cups}

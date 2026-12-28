@@ -57,7 +57,13 @@ export function PlantsView({ onDiagnose }) {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-2xl font-bold text-ink">הצמחים שלי</h1>
-          <p className="text-sm text-ink-muted mt-0.5">{summaryParts.join(' · ')}</p>
+          <div className="text-sm text-ink-muted mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5">
+            {summaryParts.map((part, i) => (
+              <span key={i} className="whitespace-nowrap">
+                {part}
+              </span>
+            ))}
+          </div>
         </div>
         <Button
           variant="primary"

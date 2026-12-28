@@ -141,7 +141,17 @@ export function PlantSheet({ plant, spots, settings, today, open, onClose, onEdi
               <Droplets className="w-4 h-4 text-primary" aria-hidden="true" />
               השקיה
             </h3>
-            <Badge tone={st.status === 'overdue' ? 'danger' : st.status === 'ok' ? 'safe' : 'warn'}>
+            <Badge
+              tone={
+                st.status === 'overdue'
+                  ? 'danger'
+                  : st.status === 'ok'
+                    ? 'safe'
+                    : st.status === 'unknown'
+                      ? 'neutral'
+                      : 'warn'
+              }
+            >
               {st.label}
             </Badge>
           </div>
@@ -178,7 +188,7 @@ export function PlantSheet({ plant, spots, settings, today, open, onClose, onEdi
               {amount.warnings.map((w, i) => (
                 <div
                   key={i}
-                  className="flex items-start gap-2 rounded-xl bg-warn-soft border border-warn/25 p-2.5 text-xs text-warn-ink"
+                  className="flex items-start gap-2 rounded-xl bg-warn-soft border border-warn/25 p-2.5 text-sm text-warn-ink"
                 >
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{w}</span>

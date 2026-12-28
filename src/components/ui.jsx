@@ -35,10 +35,10 @@ export function Button({
   );
 }
 
-export function Card({ className = '', children, ...props }) {
+export function Card({ padded = true, className = '', children, ...props }) {
   return (
     <div
-      className={`bg-surface rounded-2xl border border-border shadow-2xs p-4 ${className}`}
+      className={`bg-surface rounded-2xl border border-border shadow-2xs ${padded ? 'p-4' : ''} ${className}`}
       {...props}
     >
       {children}
@@ -74,7 +74,7 @@ export function Field({ label, htmlFor, hint, error, className = '', children })
         </label>
       )}
       {children}
-      {hint && !error && <p className="text-xs text-ink-muted">{hint}</p>}
+      {hint && !error && <p className="text-sm text-ink-muted">{hint}</p>}
       {error && (
         <p role="alert" className="text-xs font-medium text-danger">
           {error}
@@ -120,6 +120,7 @@ export function Segmented({ options, value, onChange, ariaLabel, className = '' 
 export function Sheet({ open, onClose, title, subtitle, footer, children }) {
   const dialogRef = useRef(null);
   const titleId = useId();
+  const toastCtx = useContext(ToastContext);
 
   useEffect(() => {
     const el = dialogRef.current;
@@ -159,6 +160,11 @@ export function Sheet({ open, onClose, title, subtitle, footer, children }) {
         </Button>
       </div>
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">{children}</div>
+      {toastCtx?.toast && (
+        <div role="status" aria-live="polite" className="shrink-0 px-4 py-2 bg-bg border-t border-border">
+          <ToastBar toast={toastCtx.toast} onDismiss={toastCtx.dismiss} />
+        </div>
+      )}
       {footer && (
         <div className="bg-surface px-4 py-3 border-t border-border shrink-0 pb-safe">{footer}</div>
       )}
@@ -233,7 +239,7 @@ export function ConfirmDialog({
 
 export function EmptyState({ icon: Icon, title, description, action }) {
   return (
-    <Card className="text-center py-8 px-5 flex flex-col items-center gap-3">
+    <Card padded={false} className="text-center py-8 px-5 flex flex-col items-center gap-3">
       {Icon && (
         <div className="w-12 h-12 rounded-2xl bg-primary-soft text-primary-ink flex items-center justify-center">
           <Icon className="w-6 h-6" aria-hidden="true" />
@@ -249,6 +255,36 @@ export function EmptyState({ icon: Icon, title, description, action }) {
 }
 
 const ToastContext = createContext(null);
+
+function ToastBar({ toast, onDismiss }) {
+  return (
+    <div className="pointer-events-auto flex items-center justify-between gap-3 rounded-2xl bg-ink text-white px-4 py-2.5 shadow-lg">
+      <span className="text-sm font-medium">{toast.message}</span>
+      <div className="flex items-center gap-1 shrink-0">
+        {toast.actionLabel && toast.onAction && (
+          <button
+            type="button"
+            onClick={() => {
+              toast.onAction();
+              onDismiss();
+            }}
+            className="min-h-11 px-3 rounded-xl text-sm font-bold text-warn-soft hover:bg-white/10 cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
+          >
+            {toast.actionLabel}
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={onDismiss}
+          aria-label="סגירת הודעה"
+          className="min-h-11 min-w-11 flex items-center justify-center rounded-xl text-white/80 hover:text-white hover:bg-white/10 cursor-pointer"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export function ToastProvider({ children }) {
   const [toast, setToast] = useState(null);
@@ -277,7 +313,7 @@ export function ToastProvider({ children }) {
   useEffect(() => () => clearTimeout(timerRef.current), []);
 
   return (
-    <ToastContext.Provider value={{ showToast, dismiss }}>
+    <ToastContext.Provider value={{ toast, showToast, dismiss }}>
       {children}
       {toast && (
         <div
@@ -286,31 +322,7 @@ export function ToastProvider({ children }) {
           className="fixed inset-x-4 z-40 mx-auto max-w-md pointer-events-none"
           style={{ bottom: 'calc(5rem + env(safe-area-inset-bottom, 0px))' }}
         >
-          <div className="pointer-events-auto flex items-center justify-between gap-3 rounded-2xl bg-ink text-white px-4 py-2.5 shadow-lg">
-            <span className="text-sm font-medium">{toast.message}</span>
-            <div className="flex items-center gap-1 shrink-0">
-              {toast.actionLabel && toast.onAction && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    toast.onAction();
-                    dismiss();
-                  }}
-                  className="min-h-11 px-3 rounded-xl text-sm font-bold text-warn-soft hover:bg-white/10 cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
-                >
-                  {toast.actionLabel}
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={dismiss}
-                aria-label="סגירת הודעה"
-                className="min-h-11 min-w-11 flex items-center justify-center rounded-xl text-white/80 hover:text-white hover:bg-white/10 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
+          <ToastBar toast={toast} onDismiss={dismiss} />
         </div>
       )}
     </ToastContext.Provider>

@@ -238,7 +238,7 @@ export function DiagnoseView({ initialPlantId = null, onGoTreat }) {
                   <p className="font-bold text-accent-ink">
                     נמצא חשד ל{foundPests.map((p) => PESTS[p] ?? p).join(' ו')}
                   </p>
-                  <p className="text-ink-muted text-xs mt-0.5">
+                  <p className="text-ink-muted text-sm mt-0.5">
                     מעקב מסודר מבודד את הצמח ומזכיר על כל סבב טיפול.
                   </p>
                 </div>
@@ -250,7 +250,7 @@ export function DiagnoseView({ initialPlantId = null, onGoTreat }) {
           )}
 
           {results.length === 0 ? (
-            <Card className="text-center py-6 space-y-2">
+            <Card padded={false} className="p-6 text-center space-y-2">
               <p className="font-bold text-ink">אין מספיק סימנים לאבחון ברור</p>
               <p className="text-sm text-ink-muted">
                 אפשר לחזור שלב אחד אחורה ולסמן סימנים נוספים על העלים או האדמה.
@@ -274,7 +274,7 @@ export function DiagnoseView({ initialPlantId = null, onGoTreat }) {
                       {r.warnings.map((w, i) => (
                         <div
                           key={i}
-                          className="flex items-start gap-2 rounded-xl bg-danger-soft border border-danger/30 p-3 text-xs font-medium text-danger-ink"
+                          className="flex items-start gap-2 rounded-xl bg-danger-soft border border-danger/30 p-3 text-sm font-medium text-danger-ink"
                         >
                           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                           <span>{w}</span>
@@ -296,11 +296,11 @@ export function DiagnoseView({ initialPlantId = null, onGoTreat }) {
 
                   {r.remedies.length > 0 && (
                     <div className="space-y-1.5 bg-bg rounded-xl p-3 border border-border/80">
-                      <h3 className="text-xs font-bold text-primary-ink flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                      <h3 className="text-sm font-bold text-primary-ink flex items-center gap-1.5">
+                        <Sparkles className="w-4 h-4" aria-hidden="true" />
                         טיפול ביתי
                       </h3>
-                      <ul className="space-y-1 text-xs text-ink-muted leading-relaxed">
+                      <ul className="space-y-1 text-sm text-ink-muted leading-relaxed">
                         {r.remedies.map((rem, i) => (
                           <li key={i}>• {rem}</li>
                         ))}
@@ -310,11 +310,11 @@ export function DiagnoseView({ initialPlantId = null, onGoTreat }) {
 
                   {r.petSafety.length > 0 && (
                     <div className="space-y-1.5 bg-warn-soft/70 rounded-xl p-3 border border-warn/25">
-                      <h3 className="text-xs font-bold text-warn-ink flex items-center gap-1.5">
+                      <h3 className="text-sm font-bold text-warn-ink flex items-center gap-1.5">
                         <ShieldAlert className="w-4 h-4" aria-hidden="true" />
                         בטיחות למוצ׳י וצ׳ארלי
                       </h3>
-                      <ul className="space-y-1 text-xs text-warn-ink leading-relaxed">
+                      <ul className="space-y-1 text-sm text-warn-ink leading-relaxed">
                         {r.petSafety.map((ps, i) => (
                           <li key={i}>• {ps}</li>
                         ))}
@@ -327,7 +327,7 @@ export function DiagnoseView({ initialPlantId = null, onGoTreat }) {
           )}
 
           {/* Mandatory disclaimer */}
-          <div className="rounded-2xl bg-surface-muted border border-border p-3.5 text-xs text-ink-muted leading-relaxed">
+          <div className="rounded-2xl bg-surface-muted border border-border p-3.5 text-sm text-ink-muted leading-relaxed">
             המידע כאן הוא הכוונה כללית לטיפול בצמחי בית ואינו מחליף ייעוץ מקצועי. אם יש חשש
             שמוצ׳י או צ׳ארלי אכלו או לעסו צמח רעיל, יש להתקשר לווטרינר מיד.
           </div>

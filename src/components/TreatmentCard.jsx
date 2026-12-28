@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, CheckCircle2, Circle, Calendar, XCircle, Bug } from 'lucide-react';
+import { Check, CheckCircle2, Circle, XCircle, Bug } from 'lucide-react';
 import { Badge, Button, Card, ConfirmDialog, Field, inputClass } from './ui.jsx';
 import { update } from '../store.jsx';
 import { toggleStep } from '../logic/state.js';
@@ -130,16 +130,13 @@ export function TreatmentCard({ plant, today, onCompleteRound, onStopTreatment }
 
           {ts.index === 0 && (
             <Field label="תאריך התחלת הטיפול (ניתן לעריכה)" htmlFor={`treat-start-${plant.id}`}>
-              <div className="relative flex items-center">
-                <Calendar className="w-4 h-4 text-ink-muted absolute start-3 pointer-events-none" aria-hidden="true" />
-                <input
-                  id={`treat-start-${plant.id}`}
-                  type="date"
-                  value={treatment.startDate}
-                  onChange={(e) => handleStartDateChange(e.target.value)}
-                  className={`${inputClass} ps-9`}
-                />
-              </div>
+              <input
+                id={`treat-start-${plant.id}`}
+                type="date"
+                value={treatment.startDate}
+                onChange={(e) => handleStartDateChange(e.target.value)}
+                className={inputClass}
+              />
             </Field>
           )}
         </div>
@@ -176,7 +173,7 @@ export function TreatmentCard({ plant, today, onCompleteRound, onStopTreatment }
                       <div className={`text-sm font-medium ${checked ? 'line-through text-ink-muted' : 'text-ink'}`}>
                         {step.title}
                       </div>
-                      <p className="text-xs text-ink-muted mt-0.5 leading-relaxed">{step.text}</p>
+                      <p className="text-sm text-ink-muted mt-0.5 leading-relaxed">{step.text}</p>
                     </div>
                   </button>
                 </li>

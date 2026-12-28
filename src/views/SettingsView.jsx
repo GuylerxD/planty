@@ -177,7 +177,7 @@ export function SettingsView() {
           />
         </div>
 
-        <p className="text-xs text-ink-muted">
+        <p className="text-sm text-ink-muted">
           {lastExportDate ? (
             <>
               גיבוי אחרון: <bdi>{formatDate(lastExportDate)}</bdi>

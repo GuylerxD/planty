@@ -35,7 +35,7 @@ import { METHOD, PETS, SEASON } from '../data/labels.js';
 const STATUS_TONE = {
   overdue: 'danger',
   today: 'warn',
-  unknown: 'accent',
+  unknown: 'neutral',
   soon: 'warn',
   ok: 'safe',
 };
@@ -230,7 +230,7 @@ export function WateringView() {
                         </div>
 
                         {st.status === 'unknown' && (
-                          <p className="text-sm text-accent-ink bg-accent-soft/70 border border-accent/20 rounded-xl px-3 py-2">
+                          <p className="text-sm text-warn-ink bg-warn-soft/60 border border-warn/25 rounded-xl px-3 py-2">
                             לא ידוע מתי הושקה. לבדוק עם אצבע, ואם יבש להשקות.
                           </p>
                         )}
@@ -240,7 +240,7 @@ export function WateringView() {
                             {amount.headline}
                             <span className="font-normal text-ink-muted"> ({amount.cups})</span>
                           </p>
-                          <p className="text-ink-muted text-xs leading-relaxed">{amount.how}</p>
+                          <p className="text-ink-muted text-sm leading-relaxed">{amount.how}</p>
                         </div>
 
                         {amount.warnings.length > 0 && (
@@ -248,7 +248,7 @@ export function WateringView() {
                             {amount.warnings.map((w, i) => (
                               <div
                                 key={i}
-                                className="flex items-start gap-2 rounded-xl bg-warn-soft border border-warn/25 p-2.5 text-xs text-warn-ink"
+                                className="flex items-start gap-2 rounded-xl bg-warn-soft border border-warn/25 p-2.5 text-sm text-warn-ink"
                               >
                                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                                 <span>{w}</span>
@@ -357,10 +357,10 @@ export function WateringView() {
                           <span className="font-medium text-ink">
                             {item.plant.emoji} {item.plant.name}
                           </span>
-                          <span className="text-xs text-ink-muted">{amt.headline}</span>
+                          <span className="text-sm text-ink-muted">{amt.headline}</span>
                         </div>
                         {item.checkSoil && (
-                          <span className="text-xs text-warn-ink">לבדוק קודם שהאדמה יבשה</span>
+                          <span className="text-sm text-warn-ink">לבדוק קודם שהאדמה יבשה</span>
                         )}
                       </li>
                     );
@@ -388,11 +388,11 @@ export function WateringView() {
                             <bdi>{item.visits.map(formatShort).join(', ')}</bdi>
                           </Badge>
                         </div>
-                        <p className="text-xs text-ink-muted">
+                        <p className="text-sm text-ink-muted">
                           {amt.headline} ({amt.cups})
                         </p>
                         {item.checkSoil && (
-                          <p className="text-xs text-warn-ink font-medium">לבדוק קודם שהאדמה יבשה</p>
+                          <p className="text-sm text-warn-ink font-medium">לבדוק קודם שהאדמה יבשה</p>
                         )}
                       </li>
                     );

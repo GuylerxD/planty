@@ -307,7 +307,9 @@ export function PlacementView() {
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         <Badge tone={meta.tone}>{meta.label}</Badge>
-                        <span className="text-xs font-bold text-ink-muted">{r.score}/100</span>
+                        {!isDanger && (
+                          <span className="text-xs font-bold text-ink-muted">{r.score}/100</span>
+                        )}
                       </div>
                     </div>
 
@@ -428,7 +430,7 @@ export function PlacementView() {
                       )}
                     </div>
 
-                    {spot.note && <p className="text-xs text-ink-muted">{spot.note}</p>}
+                    {spot.note && <p className="text-sm text-ink-muted">{spot.note}</p>}
 
                     {plantsHere.length > 0 && (
                       <div className="pt-2 border-t border-border/70 flex flex-wrap gap-1.5">

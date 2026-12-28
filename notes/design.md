@@ -73,3 +73,10 @@ isolation is a separate flag that the user lifts.
 
 ## Tabs (bottom nav)
 הצמחים שלי / השקיה (+vacation) / מיקום / אבחון / טיפולים. Settings opens from the header gear.
+
+## Build log (2026-12-28)
+| Round | Model | Time | Gemini 5h pool | Conversation |
+|---|---|---|---|---|
+| Design critique | gemini-4-neon-high | 175 s | ~2% | a0d0e664-a21c-418f-8707-6a3102af6d6b |
+| UI build | gemini-4-neon-medium | 344 s | ~4.5% | 28698c14-82b4-4586-8b59-6fb0212de55f |
+| UI fix-up (9 items) | gemini-4-neon-medium | 98 s | ~1% | same as the build |
