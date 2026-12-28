@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   Droplets,
   Calendar,
+  Check,
   Clock,
   Pencil,
   Trash2,
@@ -16,10 +17,12 @@ import { Badge, Button, Card, ConfirmDialog, Field, Sheet, inputClass, useToast 
 import { update } from '../store.jsx';
 import {
   addNote,
+  checkPickedDate,
   newId,
   removeHistory,
   removePlant,
   restorePlant,
+  setPickedWatering,
   snoozePlant,
   updatePlant,
   waterPlant,
@@ -36,8 +39,7 @@ const HISTORY_TYPE = {
 
 export function PlantSheet({ plant, spots, settings, today, open, onClose, onEdit, onDiagnose }) {
   const { showToast } = useToast();
-  const [otherDateOpen, setOtherDateOpen] = useState(false);
-  const [otherDate, setOtherDate] = useState(today);
+  const [pickSession, setPickSession] = useState(null);
   const [noteText, setNoteText] = useState('');
   const [deleteEntryId, setDeleteEntryId] = useState(null);
   const [confirmDeletePlant, setConfirmDeletePlant] = useState(false);
@@ -47,24 +49,44 @@ export function PlantSheet({ plant, spots, settings, today, open, onClose, onEdi
   const season = currentSeason(settings, today);
   const st = wateringStatus(plant, season, today);
   const amount = waterAmount(plant, settings.cupMl);
+  const pickStatus = pickSession ? checkPickedDate(pickSession.value, today) : null;
 
-  const handleWater = (date) => {
+  const handleWaterNow = () => {
     const entryId = newId();
     const prevSnoozed = plant.snoozedUntil;
-    const hadWaterOnDate = plant.history.some((h) => h.type === 'water' && h.date === date);
-    update((s) => waterPlant(s, plant.id, date, entryId));
-    showToast(
-      date === today ? `${plant.name} הושקה` : `נרשמה השקיה ל-${plant.name} (${formatDate(date)})`,
-      {
-        actionLabel: 'ביטול',
-        onAction: () => {
-          update((s) => {
-            const next = hadWaterOnDate ? s : removeHistory(s, plant.id, entryId);
-            return updatePlant(next, plant.id, { snoozedUntil: prevSnoozed });
-          });
-        },
+    const hadWaterToday = plant.history.some((h) => h.type === 'water' && h.date === today);
+    update((s) => waterPlant(s, plant.id, today, entryId));
+    showToast(`${plant.name} הושקה`, {
+      actionLabel: 'ביטול',
+      onAction: () => {
+        update((s) => {
+          const next = hadWaterToday ? s : removeHistory(s, plant.id, entryId);
+          return updatePlant(next, plant.id, { snoozedUntil: prevSnoozed });
+        });
       },
+    });
+  };
+
+  const handleTogglePickDate = () => {
+    setPickSession((prev) =>
+      prev ? null : { entryId: newId(), snoozedBefore: plant.snoozedUntil, value: '' },
     );
+  };
+
+  const handlePickDateChange = (e) => {
+    if (!pickSession) return;
+    const value = e.target.value;
+    setPickSession((prev) => (prev ? { ...prev, value } : prev));
+    const status = checkPickedDate(value, today);
+    if (status === 'ok') {
+      update((s) =>
+        setPickedWatering(s, plant.id, value, pickSession.entryId, pickSession.snoozedBefore),
+      );
+    } else {
+      update((s) =>
+        setPickedWatering(s, plant.id, null, pickSession.entryId, pickSession.snoozedBefore),
+      );
+    }
   };
 
   const handleSnooze = () => {
@@ -83,13 +105,6 @@ export function PlantSheet({ plant, spots, settings, today, open, onClose, onEdi
     update((s) => addNote(s, plant.id, today, text));
     setNoteText('');
     showToast('ההערה נוספה');
-  };
-
-  const handleWaterOtherDate = (e) => {
-    e.preventDefault();
-    if (!otherDate || otherDate > today) return;
-    handleWater(otherDate);
-    setOtherDateOpen(false);
   };
 
   return (
@@ -198,7 +213,7 @@ export function PlantSheet({ plant, spots, settings, today, open, onClose, onEdi
           )}
 
           <div className="flex flex-col gap-2 pt-1">
-            <Button variant="primary" onClick={() => handleWater(today)} className="w-full">
+            <Button variant="primary" onClick={handleWaterNow} className="w-full">
               <Droplets className="w-4 h-4" aria-hidden="true" />
               השקיתי עכשיו
             </Button>
@@ -206,10 +221,8 @@ export function PlantSheet({ plant, spots, settings, today, open, onClose, onEdi
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <Button
                 variant="outline"
-                onClick={() => {
-                  setOtherDate(today);
-                  setOtherDateOpen((v) => !v);
-                }}
+                aria-expanded={Boolean(pickSession)}
+                onClick={handleTogglePickDate}
               >
                 <Calendar className="w-4 h-4" aria-hidden="true" />
                 השקיתי בתאריך אחר
@@ -220,25 +233,67 @@ export function PlantSheet({ plant, spots, settings, today, open, onClose, onEdi
               </Button>
             </div>
 
-            {otherDateOpen && (
+            {pickSession && (
               <form
-                onSubmit={handleWaterOtherDate}
-                className="flex items-end gap-2 pt-1 bg-bg p-3 rounded-xl border border-border"
+                noValidate
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setPickSession(null);
+                }}
+                className="flex flex-col gap-2 bg-bg p-3 rounded-xl border border-border"
               >
-                <Field label="תאריך השקיה" htmlFor="sheet-other-date" className="flex-1">
-                  <input
-                    id="sheet-other-date"
-                    type="date"
-                    max={today}
-                    value={otherDate}
-                    onChange={(e) => setOtherDate(e.target.value)}
-                    className={inputClass}
-                    required
-                  />
-                </Field>
-                <Button type="submit" variant="primary">
-                  שמירה
-                </Button>
+                <div className="flex items-end gap-2">
+                  <Field label="תאריך השקיה" htmlFor="sheet-other-date" className="flex-1 min-w-0">
+                    <input
+                      id="sheet-other-date"
+                      type="date"
+                      max={today}
+                      value={pickSession.value}
+                      aria-invalid={pickStatus === 'future' || undefined}
+                      onChange={handlePickDateChange}
+                      className={inputClass}
+                    />
+                  </Field>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => setPickSession(null)}
+                    className="shrink-0"
+                  >
+                    סיום
+                  </Button>
+                </div>
+
+                <p
+                  role="status"
+                  className={`text-sm leading-snug ${
+                    pickStatus === 'ok'
+                      ? 'text-safe-ink font-medium'
+                      : pickStatus === 'future'
+                        ? 'text-danger font-medium'
+                        : 'text-ink-muted'
+                  }`}
+                >
+                  {pickStatus === 'ok' ? (
+                    <>
+                      <Check
+                        className="w-4 h-4 text-safe inline-block align-text-bottom me-1"
+                        aria-hidden="true"
+                      />
+                      נשמר: <bdi>{formatDate(pickSession.value)}</bdi>
+                      {st.last && st.last > pickSession.value && (
+                        <>
+                          {' '}
+                          יש ביומן השקיה מאוחרת יותר, ולכן הספירה ממשיכה ממנה.
+                        </>
+                      )}
+                    </>
+                  ) : pickStatus === 'future' ? (
+                    'אי אפשר לבחור תאריך עתידי. לא נשמר.'
+                  ) : (
+                    'בוחרים תאריך והוא נשמר מיד.'
+                  )}
+                </p>
               </form>
             )}
           </div>

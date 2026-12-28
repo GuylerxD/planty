@@ -105,6 +105,7 @@ export function PlantsView({ onDiagnose }) {
       )}
 
       <PlantSheet
+        key={selectedId ?? 'none'}
         open={Boolean(selectedPlant)}
         plant={selectedPlant}
         spots={data.spots}
