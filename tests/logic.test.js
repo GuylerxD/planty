@@ -280,6 +280,10 @@ describe('backup', () => {
     s = S.waterPlant(s, 'croton', T);
     expect(get(S.parseBackup(JSON.stringify(s)), 'croton').photo).toBe(pic);
     expect(get(S.setPhoto(s, 'croton', null), 'croton').photo).toBeNull();
+    expect(S.backupSummary(s).photos).toBe(1);
+    // Undoing something else must not take a newer photo away.
+    const undone = get(S.restorePlant(s, get(seed(), 'croton')), 'croton');
+    expect([undone.photo, undone.history]).toEqual([pic, []]);
     expect(get(S.parseBackup(JSON.stringify(seed())), 'croton').photo).toBeNull();
     for (const bad of [7, 'https://example.com/a.jpg', 'data:image/svg+xml;base64,AAAA', 'data:image/jpeg;base64,A"B', pic + 'A'.repeat(40000)]) {
       expect(S.cleanPlant({ photo: bad }).photo).toBeNull();

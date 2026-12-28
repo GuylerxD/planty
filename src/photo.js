@@ -22,6 +22,7 @@ export async function shrinkPhoto(file) {
   const { naturalWidth: w, naturalHeight: h } = img;
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
+  let result = null;
   if (ctx && w && h) {
     for (const [side, quality] of ATTEMPTS) {
       const scale = Math.min(1, side / Math.max(w, h));
@@ -32,8 +33,10 @@ export async function shrinkPhoto(file) {
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       const url = canvas.toDataURL('image/jpeg', quality);
-      if (url.startsWith('data:image/jpeg;base64,') && url.length <= MAX_PHOTO_CHARS) return url;
+      if (url.startsWith('data:image/jpeg;base64,') && url.length <= MAX_PHOTO_CHARS) { result = url; break; }
     }
   }
+  canvas.width = canvas.height = 0; // iOS keeps canvas memory until the size is zero
+  if (result) return result;
   throw new Error('לא הצלחנו להקטין את התמונה. אפשר לנסות תמונה אחרת.');
 }

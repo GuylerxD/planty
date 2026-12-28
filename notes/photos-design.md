@@ -14,4 +14,6 @@ The user asked for the smallest size; quality does not matter.
 ## UI
 - `PlantAvatar` shows the photo cropped square, or the emoji, in cards and lists.
 - Plant sheet: large photo at the top with replace and remove (both with undo), or a clear "add photo" button.
-- Plain file input with `accept="image/*"` and no `capture`: phones then offer both camera and gallery.
+- Two buttons, camera (`capture="environment"`) and gallery: Android's photo picker alone offers no camera.
+- A broken image falls back to the emoji. The import confirmation shows how many photos the backup has.
+- Undoing another action keeps a photo that was changed since (`restorePlant`).

@@ -44,8 +44,8 @@ export const addNote = (state, id, date, text) => mapPlant(state, id, (p) => log
 export const removeHistory = (state, id, entryId) =>
   mapPlant(state, id, (p) => ({ ...p, history: p.history.filter((h) => h.id !== entryId) }));
 
-/** Undo: puts back the plant object captured before an action. */
-export const restorePlant = (state, plant) => mapPlant(state, plant.id, () => plant);
+/** Undo: puts back the plant object captured before an action, but keeps a photo that was changed since. */
+export const restorePlant = (state, plant) => mapPlant(state, plant.id, (p) => ({ ...plant, photo: p.photo }));
 
 /** patch holds only edited fields; never history or treatment, which another tab may have changed. */
 export const updatePlant = (state, id, patch) => mapPlant(state, id, (p) => cleanPlant({ ...p, ...patch }));
@@ -281,5 +281,8 @@ export function parseBackup(text) {
 
 export const backupSummary = (state) => {
   const dates = state.plants.flatMap((p) => p.history.map((h) => h.date)).sort();
-  return { plants: state.plants.length, spots: state.spots.length, lastEntry: dates.length ? formatDate(dates.at(-1)) : null };
+  return {
+    plants: state.plants.length, spots: state.spots.length, photos: state.plants.filter((p) => p.photo).length,
+    lastEntry: dates.length ? formatDate(dates.at(-1)) : null,
+  };
 };
