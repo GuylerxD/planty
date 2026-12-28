@@ -21,7 +21,22 @@ export function waterPlant(state, id, date, entryId = newId()) {
   });
 }
 
-export const snoozePlant = (state, id, today) =>
+/**
+ * Saves a watering while its date is still being picked: each call replaces the entry made by the previous one.
+ * A null date takes the entry back and restores the snooze that was set before picking started.
+ */
+export function setPickedWatering(state, id, date, entryId, snoozedBefore) {
+  const cleared = mapPlant(removeHistory(state, id, entryId), id, (p) => ({ ...p, snoozedUntil: snoozedBefore }));
+  return date ? waterPlant(cleared, id, date, entryId) : cleared;
+}
+
+/** Can this picked date be saved? 'ok' | 'future' | 'incomplete' (empty, or a year still being typed). */
+export function checkPickedDate(value, today) {
+  if (!isDate(value) || value < '2000-01-01') return 'incomplete';
+  return value > today ? 'future' : 'ok';
+}
+
+export const snoozePlant =(state, id, today) =>
   mapPlant(state, id, (p) => ({ ...p, snoozedUntil: addDays(today, SNOOZE_DAYS) }));
 
 export const addNote = (state, id, date, text) => mapPlant(state, id, (p) => log(p, date, 'note', text));

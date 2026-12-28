@@ -61,6 +61,24 @@ describe('watering', () => {
     const s = S.waterPlant(S.waterPlant(seed(), 'croton', T), 'croton', T);
     expect(get(s, 'croton').history).toHaveLength(1);
   });
+  it('saves a date as it is picked, replacing the earlier pick and keeping other entries', () => {
+    const last = (s) => lastWatered(get(s, 'croton'));
+    let s = S.waterPlant(seed(), 'croton', '2026-12-10', 'old');
+    s = S.snoozePlant(s, 'croton', T);
+    const before = get(s, 'croton');
+    s = S.setPickedWatering(s, 'croton', '2026-12-20', 'pick', before.snoozedUntil);
+    s = S.setPickedWatering(s, 'croton', '2026-12-15', 'pick', before.snoozedUntil);
+    expect(last(s)).toBe('2026-12-15');
+    expect(get(s, 'croton').history.filter((h) => h.type === 'water')).toHaveLength(2);
+    expect(get(s, 'croton').snoozedUntil).toBeNull();
+    s = S.setPickedWatering(s, 'croton', '2026-12-10', 'pick', before.snoozedUntil);
+    expect(get(s, 'croton').history.map((h) => h.id)).toContain('old');
+    expect(get(S.setPickedWatering(s, 'croton', null, 'pick', before.snoozedUntil), 'croton')).toEqual(before);
+  });
+  it('accepts only real, past or present picked dates', () => {
+    expect(['', '0002-12-20', '2026-12-29', '2026-12-28', '2026-12-01'].map((d) => S.checkPickedDate(d, '2026-12-28')))
+      .toEqual(['incomplete', 'incomplete', 'future', 'ok', 'ok']);
+  });
   it('snoozes an overdue plant and watering clears it', () => {
     let s = S.waterPlant(seed(), 'croton', '2026-12-01');
     s = S.snoozePlant(s, 'croton', T);
