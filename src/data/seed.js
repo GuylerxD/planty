@@ -4,7 +4,7 @@ import { createTreatment } from '../logic/treatment.js';
 const plant = (key, extra = {}) => {
   const c = catalogByKey(key);
   return {
-    id: key, name: c.name, latin: c.latin, nickname: '', emoji: c.emoji,
+    id: key, name: c.name, latin: c.latin, nickname: '', emoji: c.emoji, photo: null,
     spotId: null, toxic: c.toxic, lethal: false, isolated: false, edible: false, careNote: c.note,
     water: { ...c.water, potCm: 15, drainage: true },
     light: { ...c.light }, humidity: c.humidity,

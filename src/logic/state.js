@@ -49,6 +49,8 @@ export const restorePlant = (state, plant) => mapPlant(state, plant.id, () => pl
 
 /** patch holds only edited fields; never history or treatment, which another tab may have changed. */
 export const updatePlant = (state, id, patch) => mapPlant(state, id, (p) => cleanPlant({ ...p, ...patch }));
+/** photo: a small data URL from shrinkPhoto(), or null to go back to the emoji. */
+export const setPhoto = (state, id, photo) => updatePlant(state, id, { photo });
 export const addPlant = (state, plant) => ({ ...state, plants: [...state.plants, cleanPlant(plant)] });
 export const removePlant = (state, id) => ({ ...state, plants: state.plants.filter((p) => p.id !== id) });
 
@@ -160,6 +162,11 @@ const int = (...a) => Math.round(num(...a));
 const date = (v) => (isDate(v) ? v : null);
 const id = (v) => (typeof v === 'string' && v ? v : newId());
 
+/** Photos live inside localStorage (about 5 MB for everything), so they must stay tiny. */
+export const MAX_PHOTO_CHARS = 60000;
+const photo = (v) =>
+  (typeof v === 'string' && v.length <= MAX_PHOTO_CHARS && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(v) ? v : null);
+
 function cleanTreatment(raw) {
   const t = obj(raw);
   const pests = Array.isArray(t.pests) ? t.pests.filter((x) => Object.hasOwn(PESTS, x)) : [];
@@ -191,6 +198,7 @@ export function cleanPlant(raw) {
     latin: str(p.latin, '', 80),
     nickname: str(p.nickname, '', 80),
     emoji: str(p.emoji, '', 16) || '🪴',
+    photo: photo(p.photo),
     spotId: typeof p.spotId === 'string' ? p.spotId : null,
     // Unknown toxicity is treated as toxic: the safe default for the pets.
     toxic: p.toxic !== false,

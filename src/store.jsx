@@ -53,6 +53,14 @@ export function update(fn) {
   publish({ data, saveFailed, corrupt: getSnapshot().corrupt });
 }
 
+/** Like update(), but when there is no room to save it changes nothing and returns false. For photos. */
+export function tryUpdate(fn) {
+  const data = fn(latest());
+  if (!write(KEY, JSON.stringify(data))) return false;
+  publish({ data, saveFailed: false, corrupt: getSnapshot().corrupt });
+  return true;
+}
+
 const download = (text, name) => {
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   const a = document.createElement('a');
@@ -112,7 +120,10 @@ export const readBackupFile = async (file) => parseBackup(await file.text());
 
 /** Replaces everything with an already validated backup, keeping the current data for undoImport. */
 export function applyBackup(data) {
-  write(KEY_BEFORE_IMPORT, JSON.stringify(latest()));
+  // Without room for the copy, drop the older one: undo must never bring back the wrong data.
+  if (!write(KEY_BEFORE_IMPORT, JSON.stringify(latest()))) {
+    try { localStorage.removeItem(KEY_BEFORE_IMPORT); } catch { /* ignore */ }
+  }
   update(() => data);
 }
 export const canUndoImport = () => read(KEY_BEFORE_IMPORT) !== null;

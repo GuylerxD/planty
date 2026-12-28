@@ -273,6 +273,18 @@ describe('backup', () => {
     expect(new Set(s.plants.map((p) => p.id)).size).toBe(3);
     expect(s.plants[1]).toMatchObject({ spotId: null, history: [], treatment: null, toxic: true, water: { baseDays: 1, potCm: 15 } });
   });
+  it('keeps plant photos through edits and backup, and drops anything that is not a small image', () => {
+    const pic = `data:image/jpeg;base64,${'A'.repeat(30000)}`;
+    let s = S.setPhoto(seed(), 'croton', pic);
+    s = S.updatePlant(s, 'croton', { name: 'קרוטון בסלון' });
+    s = S.waterPlant(s, 'croton', T);
+    expect(get(S.parseBackup(JSON.stringify(s)), 'croton').photo).toBe(pic);
+    expect(get(S.setPhoto(s, 'croton', null), 'croton').photo).toBeNull();
+    expect(get(S.parseBackup(JSON.stringify(seed())), 'croton').photo).toBeNull();
+    for (const bad of [7, 'https://example.com/a.jpg', 'data:image/svg+xml;base64,AAAA', 'data:image/jpeg;base64,A"B', pic + 'A'.repeat(40000)]) {
+      expect(S.cleanPlant({ photo: bad }).photo).toBeNull();
+    }
+  });
   it('removing a spot detaches its plants', () => {
     expect(get(S.removeSpot(seed(), 'service-balcony'), 'syngonium').spotId).toBeNull();
   });
