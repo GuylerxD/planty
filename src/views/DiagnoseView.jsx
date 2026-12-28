@@ -10,6 +10,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { Badge, Button, Card, ConfirmDialog, useToast } from '../components/ui.jsx';
+import { PlantAvatar } from '../components/PlantAvatar.jsx';
 import { update, useStore, useToday } from '../store.jsx';
 import { startTreatment } from '../logic/state.js';
 import { CONFIDENCE, SYMPTOMS, diagnose } from '../logic/diagnosis.js';
@@ -120,9 +121,14 @@ export function DiagnoseView({ initialPlantId = null, onGoTreat }) {
                 }}
                 className="min-h-14 p-3.5 rounded-2xl bg-surface border border-border hover:border-primary/50 hover:bg-primary-soft/30 text-start flex items-center gap-3 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
               >
-                <span aria-hidden="true" className="text-2xl shrink-0">
-                  {p.emoji}
-                </span>
+                <PlantAvatar
+                  plant={p}
+                  className={
+                    p.photo
+                      ? 'w-10 h-10 rounded-xl border border-border bg-surface-muted text-2xl'
+                      : 'text-2xl'
+                  }
+                />
                 <div className="min-w-0">
                   <div className="font-bold text-ink truncate">
                     {p.name}

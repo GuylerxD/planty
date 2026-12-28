@@ -139,8 +139,12 @@ export function Sheet({ open, onClose, title, subtitle, footer, children }) {
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
-      onClose={onClose}
+      onClose={(e) => {
+        if (e.target !== e.currentTarget) return;
+        onClose();
+      }}
       onCancel={(e) => {
+        if (e.target !== e.currentTarget) return;
         e.preventDefault();
         onClose();
       }}
@@ -205,8 +209,12 @@ export function ConfirmDialog({
       ref={dialogRef}
       aria-labelledby={titleId}
       aria-describedby={descId}
-      onClose={onClose}
+      onClose={(e) => {
+        if (e.target !== e.currentTarget) return;
+        onClose();
+      }}
       onCancel={(e) => {
+        if (e.target !== e.currentTarget) return;
         e.preventDefault();
         onClose();
       }}

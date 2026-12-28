@@ -10,6 +10,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { Badge, Button, Card, Field, Segmented, Sheet, inputClass, useToast } from '../components/ui.jsx';
+import { PlantAvatar } from '../components/PlantAvatar.jsx';
 import { update, useStore, useToday } from '../store.jsx';
 import {
   newId,
@@ -213,9 +214,14 @@ export function WateringView() {
                       <Card key={plant.id} className="space-y-3">
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <span aria-hidden="true" className="text-2xl shrink-0">
-                              {plant.emoji}
-                            </span>
+                            <PlantAvatar
+                              plant={plant}
+                              className={
+                                plant.photo
+                                  ? 'w-10 h-10 rounded-xl border border-border bg-surface-muted text-2xl'
+                                  : 'text-2xl'
+                              }
+                            />
                             <div className="min-w-0">
                               <h3 className="text-base font-bold text-ink truncate">
                                 {plant.name}

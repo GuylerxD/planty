@@ -41,6 +41,7 @@ export function SettingsView() {
   const autoSeason = currentSeason({ seasonMode: 'auto' }, today);
   const lastExportDate = lastExport();
   const undoAvailable = canUndoImport();
+  const currentPhotos = data.plants.filter((p) => Boolean(p.photo)).length;
 
   const handleSaveCup = (e) => {
     e.preventDefault();
@@ -99,7 +100,7 @@ export function SettingsView() {
         <HardDrive className="w-5 h-5 text-primary shrink-0 mt-0.5" aria-hidden="true" />
         <p className="text-sm text-ink leading-relaxed">
           כל הנתונים נשמרים רק על המכשיר הזה בדפדפן, ולא נשלחים לשום שרת. מומלץ לייצא גיבוי מדי
-          פעם.
+          פעם. גם תמונות הצמחים נכללות בגיבוי.
         </p>
       </Card>
 
@@ -226,9 +227,17 @@ export function SettingsView() {
         title="אישור ייבוא גיבוי"
         message={
           pendingImport
-            ? `נמצאו ${pendingImport.summary.plants} צמחים ו-${pendingImport.summary.spots} מקומות${
+            ? `נמצאו ${pendingImport.summary.plants} צמחים, ${pendingImport.summary.spots} מקומות, ${
+                pendingImport.summary.photos > 0
+                  ? `ו-${pendingImport.summary.photos} תמונות`
+                  : 'ללא תמונות'
+              }${
                 pendingImport.summary.lastEntry ? ` (רשומה אחרונה: ${pendingImport.summary.lastEntry})` : ''
-              }.\nהייבוא יחליף את כל הנתונים הקיימים באפליקציה. להמשיך?`
+              }.${
+                pendingImport.summary.photos < currentPhotos
+                  ? `\nבאפליקציה יש עכשיו ${currentPhotos} תמונות, והן יוחלפו.`
+                  : ''
+              }\nהייבוא יחליף את כל הנתונים הקיימים באפליקציה. להמשיך?`
             : ''
         }
         confirmLabel="החלפת הנתונים"

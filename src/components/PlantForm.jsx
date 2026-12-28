@@ -249,7 +249,11 @@ export function PlantForm({ open, onClose, plant, spots }) {
           </Field>
         </div>
 
-        <Field label="אייקון (אימוג׳י)" htmlFor="pf-emoji">
+        <Field
+          label="אייקון (אימוג׳י)"
+          htmlFor="pf-emoji"
+          hint={!plant ? 'אחרי השמירה אפשר להוסיף תמונה: לוחצים על הצמח ברשימה.' : undefined}
+        >
           <div className="flex items-center gap-2">
             <input
               id="pf-emoji"

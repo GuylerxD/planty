@@ -11,6 +11,7 @@ import {
   useToast,
 } from '../components/ui.jsx';
 import { TreatmentCard } from '../components/TreatmentCard.jsx';
+import { PlantAvatar } from '../components/PlantAvatar.jsx';
 import { update, useStore, useToday } from '../store.jsx';
 import {
   completeRound,
@@ -183,9 +184,14 @@ export function TreatmentsView({ onGoDiagnose }) {
                 className="px-4 py-3 flex items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span aria-hidden="true" className="text-xl shrink-0">
-                    {plant.emoji}
-                  </span>
+                  <PlantAvatar
+                    plant={plant}
+                    className={
+                      plant.photo
+                        ? 'w-10 h-10 rounded-xl border border-border bg-surface-muted text-xl'
+                        : 'text-xl'
+                    }
+                  />
                   <div className="min-w-0">
                     <div className="font-bold text-ink truncate">{plant.name}</div>
                     <div className="text-xs text-ink-muted">ללא טיפול פעיל</div>

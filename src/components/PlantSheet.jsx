@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Droplets,
   Calendar,
+  Camera,
   Check,
   Clock,
+  Image as ImageIcon,
   Pencil,
   Trash2,
   Stethoscope,
@@ -14,7 +16,8 @@ import {
   MapPin,
 } from 'lucide-react';
 import { Badge, Button, Card, ConfirmDialog, Field, Sheet, inputClass, useToast } from './ui.jsx';
-import { update } from '../store.jsx';
+import { tryUpdate, update } from '../store.jsx';
+import { shrinkPhoto } from '../photo.js';
 import {
   addNote,
   checkPickedDate,
@@ -22,6 +25,7 @@ import {
   removeHistory,
   removePlant,
   restorePlant,
+  setPhoto,
   setPickedWatering,
   snoozePlant,
   updatePlant,
@@ -39,6 +43,10 @@ const HISTORY_TYPE = {
 
 export function PlantSheet({ plant, spots, settings, today, open, onClose, onEdit, onDiagnose }) {
   const { showToast } = useToast();
+  const cameraInputRef = useRef(null);
+  const galleryInputRef = useRef(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState('');
   const [pickSession, setPickSession] = useState(null);
   const [noteText, setNoteText] = useState('');
   const [deleteEntryId, setDeleteEntryId] = useState(null);
@@ -50,6 +58,48 @@ export function PlantSheet({ plant, spots, settings, today, open, onClose, onEdi
   const st = wateringStatus(plant, season, today);
   const amount = waterAmount(plant, settings.cupMl);
   const pickStatus = pickSession ? checkPickedDate(pickSession.value, today) : null;
+
+  const openPicker = (ref) => {
+    setPhotoError('');
+    ref.current?.click();
+  };
+
+  const handlePhotoFile = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const prevPhoto = plant.photo ?? null;
+    const plantId = plant.id;
+    setPhotoError('');
+    setPhotoBusy(true);
+    try {
+      const shrunk = await shrinkPhoto(file);
+      const saved = tryUpdate((s) => setPhoto(s, plantId, shrunk));
+      if (saved) {
+        showToast('התמונה נשמרה', {
+          actionLabel: 'ביטול',
+          onAction: () => update((s) => setPhoto(s, plantId, prevPhoto)),
+        });
+      } else {
+        setPhotoError('אין מספיק מקום במכשיר לשמירת התמונה. שאר הנתונים לא השתנו.');
+      }
+    } catch (err) {
+      setPhotoError(err?.message || 'לא ניתן לשמור את התמונה.');
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
+  const handleRemovePhoto = () => {
+    const prevPhoto = plant.photo ?? null;
+    const plantId = plant.id;
+    setPhotoError('');
+    update((s) => setPhoto(s, plantId, null));
+    showToast('התמונה הוסרה', {
+      actionLabel: 'ביטול',
+      onAction: () => update((s) => setPhoto(s, plantId, prevPhoto)),
+    });
+  };
 
   const handleWaterNow = () => {
     const entryId = newId();
@@ -112,7 +162,7 @@ export function PlantSheet({ plant, spots, settings, today, open, onClose, onEdi
       <Sheet
         open={open}
         onClose={onClose}
-        title={`${plant.emoji} ${plant.name}${plant.nickname ? ` (${plant.nickname})` : ''}`}
+        title={`${plant.photo ? '' : `${plant.emoji} `}${plant.name}${plant.nickname ? ` (${plant.nickname})` : ''}`}
         subtitle={plant.latin ? <bdi dir="ltr">{plant.latin}</bdi> : undefined}
         footer={
           <div className="flex items-center gap-2">
@@ -131,6 +181,103 @@ export function PlantSheet({ plant, spots, settings, today, open, onClose, onEdi
           </div>
         }
       >
+        {/* Photo */}
+        <div className="space-y-2.5">
+          <input
+            ref={cameraInputRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            onChange={handlePhotoFile}
+            tabIndex={-1}
+            aria-hidden="true"
+            className="sr-only"
+          />
+          <input
+            ref={galleryInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handlePhotoFile}
+            tabIndex={-1}
+            aria-hidden="true"
+            className="sr-only"
+          />
+
+          {plant.photo ? (
+            <div className="space-y-2.5">
+              <img
+                src={plant.photo}
+                alt={`תמונה של ${plant.name}`}
+                className="w-full max-h-64 object-contain rounded-2xl bg-surface-muted border border-border"
+              />
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={photoBusy}
+                  onClick={() => openPicker(cameraInputRef)}
+                  className="flex-1 min-w-28"
+                >
+                  <Camera className="w-4 h-4" aria-hidden="true" />
+                  {photoBusy ? 'שומר תמונה...' : 'צילום חדש'}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={photoBusy}
+                  onClick={() => openPicker(galleryInputRef)}
+                  className="flex-1 min-w-28"
+                >
+                  <ImageIcon className="w-4 h-4" aria-hidden="true" />
+                  מהגלריה
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={photoBusy}
+                  onClick={handleRemovePhoto}
+                >
+                  <Trash2 className="w-4 h-4" aria-hidden="true" />
+                  הסרת תמונה
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <Card className="space-y-2.5">
+              <p className="text-sm font-bold text-ink">תמונה של הצמח</p>
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={photoBusy}
+                  onClick={() => openPicker(cameraInputRef)}
+                >
+                  <Camera className="w-4 h-4" aria-hidden="true" />
+                  {photoBusy ? 'שומר תמונה...' : 'צילום'}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={photoBusy}
+                  onClick={() => openPicker(galleryInputRef)}
+                >
+                  <ImageIcon className="w-4 h-4" aria-hidden="true" />
+                  מהגלריה
+                </Button>
+              </div>
+              <p className="text-sm text-ink-muted">
+                כדי לזהות בדיוק איזה צמח זה. התמונה נשמרת רק במכשיר הזה.
+              </p>
+            </Card>
+          )}
+
+          {photoError && (
+            <p role="alert" className="text-sm font-medium text-danger bg-danger-soft rounded-xl px-3 py-2">
+              {photoError}
+            </p>
+          )}
+        </div>
+
         {/* Badges */}
         <div className="flex flex-wrap gap-1.5">
           {plant.toxic ? (

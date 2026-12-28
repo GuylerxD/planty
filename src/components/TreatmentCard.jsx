@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Calendar, Check, CheckCircle2, Circle, XCircle, Bug } from 'lucide-react';
 import { Badge, Button, Card, ConfirmDialog, Field, inputClass } from './ui.jsx';
+import { PlantAvatar } from './PlantAvatar.jsx';
 import { RoundDatesSheet } from './RoundDatesSheet.jsx';
 import { update } from '../store.jsx';
 import { toggleStep } from '../logic/state.js';
@@ -65,12 +66,10 @@ export function TreatmentCard({ plant, today, onCompleteRound, onStopTreatment }
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div
-              aria-hidden="true"
-              className="w-11 h-11 rounded-2xl bg-accent-soft border border-accent/20 flex items-center justify-center text-xl shrink-0"
-            >
-              {plant.emoji}
-            </div>
+            <PlantAvatar
+              plant={plant}
+              className="w-11 h-11 rounded-2xl bg-accent-soft border border-accent/20 text-xl"
+            />
             <div className="min-w-0">
               <h3 className="text-base font-bold text-ink truncate">
                 {plant.name}

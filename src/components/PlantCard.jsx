@@ -1,5 +1,6 @@
 import { Droplets, MapPin, ShieldAlert, ShieldCheck, Bug, AlertTriangle } from 'lucide-react';
 import { Badge, Button, Card } from './ui.jsx';
+import { PlantAvatar } from './PlantAvatar.jsx';
 import { waterAmount, wateringStatus } from '../logic/watering.js';
 import { treatmentStatus } from '../logic/treatment.js';
 
@@ -27,12 +28,14 @@ export function PlantCard({ plant, spotName, season, cupMl, today, onOpen, onWat
         className="w-full text-start p-4 pb-3 flex flex-col gap-3 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary rounded-t-2xl"
       >
         <div className="flex items-start gap-3">
-          <div
-            aria-hidden="true"
-            className="w-13 h-13 rounded-2xl bg-primary-soft/80 border border-primary/15 flex items-center justify-center text-2xl shrink-0"
-          >
-            {plant.emoji}
-          </div>
+          <PlantAvatar
+            plant={plant}
+            className={
+              plant.photo
+                ? 'w-20 h-20 rounded-2xl border border-border bg-primary-soft/80 text-2xl'
+                : 'w-13 h-13 rounded-2xl bg-primary-soft/80 border border-primary/15 text-2xl'
+            }
+          />
           <div className="min-w-0 flex-1">
             <div className="flex items-baseline gap-1.5 flex-wrap">
               <h3 className="text-base font-bold text-ink truncate">{plant.name}</h3>
