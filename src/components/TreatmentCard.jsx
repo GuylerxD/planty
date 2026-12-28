@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Check, CheckCircle2, Circle, XCircle, Bug } from 'lucide-react';
+import { Calendar, Check, CheckCircle2, Circle, XCircle, Bug } from 'lucide-react';
 import { Badge, Button, Card, ConfirmDialog, Field, inputClass } from './ui.jsx';
+import { RoundDatesSheet } from './RoundDatesSheet.jsx';
 import { update } from '../store.jsx';
 import { toggleStep } from '../logic/state.js';
 import { treatmentStatus } from '../logic/treatment.js';
@@ -10,6 +11,7 @@ import { PESTS } from '../data/labels.js';
 export function TreatmentCard({ plant, today, onCompleteRound, onStopTreatment }) {
   const [confirmComplete, setConfirmComplete] = useState(null);
   const [confirmStop, setConfirmStop] = useState(false);
+  const [datesOpen, setDatesOpen] = useState(false);
 
   const treatment = plant.treatment;
   const ts = treatmentStatus(treatment, today);
@@ -117,6 +119,11 @@ export function TreatmentCard({ plant, today, onCompleteRound, onStopTreatment }
           })}
         </div>
 
+        <Button variant="outline" onClick={() => setDatesOpen(true)} className="w-full">
+          <Calendar className="w-4 h-4" aria-hidden="true" />
+          כבר עשית סבבים? עדכון תאריכים
+        </Button>
+
         {/* Next round due info + editable start date on round 1 */}
         <div className="rounded-xl bg-bg border border-border/80 p-3 flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2 text-sm">
@@ -212,6 +219,13 @@ export function TreatmentCard({ plant, today, onCompleteRound, onStopTreatment }
         danger
         onConfirm={() => onStopTreatment(plant)}
         onClose={() => setConfirmStop(false)}
+      />
+
+      <RoundDatesSheet
+        open={datesOpen}
+        onClose={() => setDatesOpen(false)}
+        plant={plant}
+        today={today}
       />
     </>
   );
