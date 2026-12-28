@@ -81,7 +81,14 @@ isolation is a separate flag that the user lifts.
 | UI build | gemini-4-neon-medium | 344 s | ~4.5% | 28698c14-82b4-4586-8b59-6fb0212de55f |
 | UI fix-up (9 items) | gemini-4-neon-medium | 98 s | ~1% | same as the build |
 | Date picker saves on pick | gemini-4-neon-medium | 46 s | ~2.5% | same as the build |
+| Round dates sheet | gemini-4-neon-medium | 46 s | <1% | same as the build |
+| Dialogs in a portal | gemini-4-neon-medium | 39 s | <1% | same as the build |
 
 ## Backdated watering
 A picked date is saved at once (no save button); each new pick in the same session replaces the last one, an invalid or empty date takes it back.
 PlantSheet is keyed by plant id, so an open picker never carries over to another plant.
+
+## Round dates
+Rounds 1 to total-1 can be given their real date; earlier empty rounds are filled at the interval. Next due = last completed + 5.
+Each change replaces that round's history entry. The last round is only finished with its own button.
+Dialogs render in a portal: re-ordering a list would otherwise move an open dialog and drop it from the top layer.

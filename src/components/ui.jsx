@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 const BTN_VARIANTS = {
@@ -134,7 +135,7 @@ export function Sheet({ open, onClose, title, subtitle, footer, children }) {
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
@@ -168,7 +169,8 @@ export function Sheet({ open, onClose, title, subtitle, footer, children }) {
       {footer && (
         <div className="bg-surface px-4 py-3 border-t border-border shrink-0 pb-safe">{footer}</div>
       )}
-    </dialog>
+    </dialog>,
+    document.body,
   );
 }
 
@@ -198,7 +200,7 @@ export function ConfirmDialog({
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
@@ -233,7 +235,8 @@ export function ConfirmDialog({
           {confirmLabel}
         </Button>
       </div>
-    </dialog>
+    </dialog>,
+    document.body,
   );
 }
 
