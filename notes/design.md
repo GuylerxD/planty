@@ -83,6 +83,8 @@ isolation is a separate flag that the user lifts.
 | Date picker saves on pick | gemini-4-neon-medium | 46 s | ~2.5% | same as the build |
 | Round dates sheet | gemini-4-neon-medium | 46 s | <1% | same as the build |
 | Dialogs in a portal | gemini-4-neon-medium | 39 s | <1% | same as the build |
+| Photo design critique | gemini-4-neon-high | 194 s | ~2% | 2ac52947-44f1-4a77-bd80-5efb35868665 |
+| Photo UI + wording | gemini-4-neon-medium | 93 s + short fix | ~2% | same as the build |
 
 ## Backdated watering
 A picked date is saved at once (no save button); each new pick in the same session replaces the last one, an invalid or empty date takes it back.

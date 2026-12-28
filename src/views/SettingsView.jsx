@@ -228,14 +228,18 @@ export function SettingsView() {
         message={
           pendingImport
             ? `נמצאו ${pendingImport.summary.plants} צמחים, ${pendingImport.summary.spots} מקומות, ${
-                pendingImport.summary.photos > 0
-                  ? `ו-${pendingImport.summary.photos} תמונות`
-                  : 'ללא תמונות'
+                pendingImport.summary.photos === 1
+                  ? 'ותמונה אחת'
+                  : pendingImport.summary.photos > 1
+                    ? `ו-${pendingImport.summary.photos} תמונות`
+                    : 'ללא תמונות'
               }${
                 pendingImport.summary.lastEntry ? ` (רשומה אחרונה: ${pendingImport.summary.lastEntry})` : ''
               }.${
                 pendingImport.summary.photos < currentPhotos
-                  ? `\nבאפליקציה יש עכשיו ${currentPhotos} תמונות, והן יוחלפו.`
+                  ? currentPhotos === 1
+                    ? '\nבאפליקציה יש עכשיו תמונה אחת, והיא תוחלף.'
+                    : `\nבאפליקציה יש עכשיו ${currentPhotos} תמונות, והן יוחלפו.`
                   : ''
               }\nהייבוא יחליף את כל הנתונים הקיימים באפליקציה. להמשיך?`
             : ''
