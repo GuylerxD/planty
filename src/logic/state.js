@@ -1,5 +1,5 @@
 // Pure state transitions, plus normalization of anything that comes from storage or an imported file.
-import { addDays, formatDate, isDate } from './dates.js';
+import { addDays, formatDate, isDate, maxDate } from './dates.js';
 import { SNOOZE_DAYS } from './watering.js';
 import { createTreatment, nextRound } from './treatment.js';
 import { PESTS } from '../data/labels.js';
@@ -70,6 +70,53 @@ export function toggleStep(state, id, roundIndex, stepId) {
   });
 }
 
+const roundText = (n, total) => `סבב ${n} מתוך ${total} הושלם`;
+
+/**
+ * Can this date be set for round `index` (0-based)? 'ok' | 'incomplete' | 'future' | 'beforePrevious' | 'afterNext'.
+ * The last round is not set this way: finishing it ends the treatment (completeRound).
+ */
+export function checkRoundDate(treatment, index, value, today) {
+  const picked = checkPickedDate(value, today);
+  if (picked !== 'ok') return picked;
+  const before = treatment.rounds.slice(0, index).findLast((r) => r.completedOn)?.completedOn;
+  const after = treatment.rounds[index + 1]?.completedOn;
+  if (before && value < before) return 'beforePrevious';
+  if (after && value > after) return 'afterNext';
+  return 'ok';
+}
+
+/**
+ * Sets or corrects the day a round was done, and its history entry. Earlier rounds without a date are filled in
+ * at the treatment's interval, so they can be corrected afterwards. A null date unmarks the last completed round.
+ * Validate with checkRoundDate first.
+ */
+export function setRoundDate(state, id, index, date) {
+  return mapPlant(state, id, (p) => {
+    const t = p.treatment;
+    if (!t || index < 0 || index >= t.totalRounds - 1) return p;
+    if (!date && (!t.rounds[index].completedOn || t.rounds[index + 1].completedOn)) return p;
+    const dates = t.rounds.map((r) => r.completedOn);
+    dates[index] = date;
+    if (date) {
+      const floor = dates.slice(0, index).findLast(Boolean);
+      for (let i = index - 1; i >= 0 && !dates[i]; i--) dates[i] = maxDate(addDays(dates[i + 1], -t.intervalDays), floor);
+    }
+    let next = p;
+    t.rounds.forEach((r, i) => {
+      if (r.completedOn === dates[i]) return;
+      const entryId = `${t.id}-round-${i + 1}`;
+      const text = roundText(i + 1, t.totalRounds);
+      const history = next.history.filter((h) =>
+        h.id !== entryId && !(h.type === 'treatment' && h.text === text && h.date === r.completedOn));
+      next = { ...next, history };
+      if (dates[i]) next = log(next, dates[i], 'treatment', text, entryId);
+    });
+    const rounds = t.rounds.map((r, i) => ({ ...r, completedOn: dates[i] }));
+    return { ...next, treatment: { ...t, startDate: dates[0] ?? t.startDate, rounds } };
+  });
+}
+
 /** Completes the current round. After the last one the treatment is cleared; isolation stays until the user lifts it. */
 export function completeRound(state, id, date) {
   return mapPlant(state, id, (p) => {
@@ -78,7 +125,7 @@ export function completeRound(state, id, date) {
     const n = next.index + 1;
     const total = p.treatment.totalRounds;
     const last = n === total;
-    const logged = log(p, date, 'treatment', last ? `סבב ${n} מתוך ${total} הושלם, הטיפול הסתיים` : `סבב ${n} מתוך ${total} הושלם`);
+    const logged = log(p, date, 'treatment', last ? `${roundText(n, total)}, הטיפול הסתיים` : roundText(n, total));
     if (last) return { ...logged, treatment: null };
     const rounds = p.treatment.rounds.map((r, i) => (i === next.index ? { ...r, completedOn: date } : r));
     return { ...logged, treatment: { ...p.treatment, rounds } };

@@ -200,6 +200,45 @@ describe('treatment', () => {
   });
 });
 
+describe('round dates', () => {
+  const croton = (s) => get(s, 'croton');
+  const dates = (s) => croton(s).treatment.rounds.map((r) => r.completedOn);
+  const logged = (s) => croton(s).history.map((h) => `${h.date} ${h.text}`);
+  const day = '2026-12-28';
+  it('marking round 3 fills earlier rounds, and round 4 is due five days later', () => {
+    const s = S.setRoundDate(seed(), 'croton', 2, day);
+    expect(dates(s)).toEqual(['2026-12-18', '2026-12-23', day, null]);
+    expect(nextRound(croton(s).treatment)).toEqual({ index: 3, due: '2027-01-02' });
+    expect(logged(s)).toEqual([`${day} סבב 3 מתוך 4 הושלם`, '2026-12-23 סבב 2 מתוך 4 הושלם', '2026-12-18 סבב 1 מתוך 4 הושלם']);
+    expect(S.normalizeState(JSON.parse(JSON.stringify(s)))).toEqual(s);
+  });
+  it('corrects rounds that were all completed on one day, without duplicate history', () => {
+    let s = seed();
+    for (let i = 0; i < 3; i++) s = S.completeRound(s, 'croton', day);
+    s = S.setRoundDate(s, 'croton', 0, '2026-12-17');
+    s = S.setRoundDate(s, 'croton', 1, '2026-12-22');
+    s = S.setRoundDate(s, 'croton', 1, '2026-12-21');
+    expect(dates(s)).toEqual(['2026-12-17', '2026-12-21', day, null]);
+    expect(logged(s)).toHaveLength(3);
+  });
+  it('unmarks only the last completed round, and never fills before a known one', () => {
+    let s = S.setRoundDate(seed(), 'croton', 0, '2026-12-26');
+    s = S.setRoundDate(s, 'croton', 2, day);
+    expect(dates(s)).toEqual(['2026-12-26', '2026-12-26', day, null]);
+    expect(S.setRoundDate(s, 'croton', 0, null)).toEqual(s);
+    s = S.setRoundDate(s, 'croton', 2, null);
+    expect(dates(s)).toEqual(['2026-12-26', '2026-12-26', null, null]);
+    expect(logged(s)).toHaveLength(2);
+    expect(S.setRoundDate(s, 'croton', 3, day)).toEqual(s);
+  });
+  it('checks order and future dates', () => {
+    const t = croton(S.setRoundDate(seed(), 'croton', 2, day)).treatment;
+    const check = (i, d) => S.checkRoundDate(t, i, d, day);
+    expect([check(1, '2026-12-17'), check(1, '2026-12-29'), check(0, '2026-12-24'), check(0, ''), check(1, '2026-12-22')])
+      .toEqual(['beforePrevious', 'future', 'afterNext', 'incomplete', 'ok']);
+  });
+});
+
 describe('undo and combined pests', () => {
   it('restores a plant after its last round', () => {
     const s = seed();
